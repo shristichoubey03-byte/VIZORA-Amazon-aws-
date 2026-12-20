@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: VIZORA ClimateTech Backend Blueprint (API Gateway + Lambda + S3 + DynamoDB)
+
+Resources:
+  VizoraDatasetBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub vizora-datasets-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  VizoraObservationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: vizora-environmental-snapshots
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: locationId
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: locationId
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+
+  VizoraApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: backend.main.app
+      CodeUri: ../
+      Timeout: 30
+      MemorySize: 1024
+      Environment:
+        Variables:
+          DATASET_BUCKET: !Ref VizoraDatasetBucket
+          OBSERVATIONS_TABLE: !Ref VizoraObservationsTable
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref VizoraDatasetBucket
+        - DynamoDBCrudPolicy:
+            TableName: !Ref VizoraObservationsTable
+      Events:
+        ApiProxy:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: ANY

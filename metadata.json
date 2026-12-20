@@ -1,0 +1,10 @@
+{
+  "name": "Remix Remix VIZORA — Winter Environmental Intelligence",
+  "description": "Cartoon-style Gen Z ClimateTech weather, fog, air-quality, and DhundhDost winter commute intelligence dashboard by NEXORA INNOVATION TEAM.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
